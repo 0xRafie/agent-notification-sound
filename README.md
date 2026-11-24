@@ -14,7 +14,7 @@ Works with Claude Code, Codex CLI, Factory Droid, Oh My Pi (OMP) and Grok, on [m
 |---|---|---|---|
 | Done | `Claude task completed` | green | `fx-ok01.wav` |
 | Still running | `Claude replied · 2 subagents still running`<br>`Claude subagent finished · 1 shell still running` | orange | Tink |
-| Question | `Claude asks a question` | blue | Submarine |
+| Question | `Claude asks a question`<br>`Claude needs permission` | blue | Submarine |
 | Failed | `Claude task failed` | red | Basso |
 | Quiet | `Claude scheduled check`, `Claude monitor event`, `Codex goal step`, `OMP loop run` | grey | none |
 
@@ -22,13 +22,13 @@ Linux and Windows use their own sounds; see [Linux](#linux) and [Windows](#windo
 
 The title is always `<Agent> [<folder>]`. For Claude Code and Droid the folder is the one the session was opened in, so a session opened in `my-app` says `Claude [my-app]` even while the agent works in a subfolder. The other agents use the hook's working directory. "Done" only fires when the main agent has finished and nothing it started is still running. When the last background task finishes and the agent wraps up, that turn counts as done.
 
-Permission prompts, idle reminders and turns you interrupt stay silent.
+Claude Code's permission prompts (a tool waiting for your approval, such as an `ask` rule) ring as a question, about six seconds after the prompt appears if you haven't typed. Idle reminders and turns you interrupt stay silent.
 
 ## Supported agents
 
 | Agent | Hooked into | Done | Still running | Question | Failed | Quiet |
 |---|---|---|---|---|---|---|
-| Claude Code | `~/.claude/settings.json` | ✓ | subagents, shells, workflows | `AskUserQuestion` | ✓ | cron/loop, Monitor events |
+| Claude Code | `~/.claude/settings.json` | ✓ | subagents, shells, workflows | `AskUserQuestion`, permission prompts | ✓ | cron/loop, Monitor events |
 | Codex CLI | `~/.codex/hooks.json` | ✓ | subagents | `request_user_input` | — | `/goal` steps |
 | Factory Droid | `~/.factory/hooks.json` | ✓ | subagents, background commands | `AskUser` | — | Loop/cron prompts |
 | Oh My Pi | extension in `~/.omp/agent/extensions/` | ✓ | async jobs (subagents, shells) | `ask` | ✓ | `/loop` runs |
@@ -164,7 +164,7 @@ After installing:
 - **Droid and Grok**: nothing to do.
 - **GNOME**: log out and back in once, so GNOME Shell loads the extension.
 
-The "done" sound is `fx-ok01.wav` from `~/.factory/sounds/`, which Factory Droid installs. Without it, each OS plays its own (Glass on macOS, `complete.oga` on Linux, `Windows Notify System Generic.wav` on Windows).
+The "done" sound is `fx-ok01.wav`, which Factory Droid installs in `~/.factory/sounds/`. To keep it after uninstalling Droid, copy it to `~/.config/agent-notification-sound/sounds/`, which is checked first. Without either, each OS plays its own (Glass on macOS, `complete.oga` on Linux, `Windows Notify System Generic.wav` on Windows).
 
 ## Configuration
 

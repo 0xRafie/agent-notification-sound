@@ -15,7 +15,7 @@
  * (values shown are the defaults):
  *   notificationSound:
  *     enabled: true
- *     sound: ~/.factory/sounds/fx-ok01.wav  # absolute path; Glass.aiff when missing
+ *     sound: ~/.config/agent-notification-sound/sounds/fx-ok01.wav  # absolute path; then ~/.factory/sounds/, then Glass.aiff
  *     volume: 1
  *     cooldownMs: 1500
  *     desktopNotification:
@@ -75,13 +75,17 @@ type NotificationSoundConfig = {
 
 const LABEL = "Notification Sound";
 const COMMAND_NAME = "notification-sound";
-const FACTORY_SOUND = join(homedir(), ".factory/sounds/fx-ok01.wav");
+// Factory Droid's sound: our config-dir copy (survives uninstalling Droid), then Droid's own.
+const FACTORY_SOUND = [
+  join(homedir(), ".config/agent-notification-sound/sounds/fx-ok01.wav"),
+  join(homedir(), ".factory/sounds/fx-ok01.wav"),
+].find((p) => existsSync(p));
 const LINUX = platform() === "linux";
 const WINDOWS = platform() === "win32";
 // Closest freedesktop (Linux) and Windows sounds to the macOS ones.
 const FD = "/usr/share/sounds/freedesktop/stereo";
 const WM = join(process.env.SystemRoot || "C:\\Windows", "Media");
-const DEFAULT_SOUND = existsSync(FACTORY_SOUND)
+const DEFAULT_SOUND = FACTORY_SOUND
   ? FACTORY_SOUND
   : LINUX ? `${FD}/complete.oga` : WINDOWS ? join(WM, "Windows Notify System Generic.wav") : "/System/Library/Sounds/Glass.aiff";
 const DEFAULT_VOLUME = 1;

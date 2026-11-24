@@ -15,9 +15,10 @@ BG1='[{"id":"s","type":"shell","status":"running"},{"id":"m","type":"monitor","s
 MON='[{"id":"m","type":"monitor","status":"running"}]'
 # Expectations name the macOS sounds; on Linux the hooks use the freedesktop
 # ones and on Windows the ones in C:\Windows\Media. Without
-# ~/.factory/sounds/fx-ok01.wav (a fresh machine, CI) "done" plays Glass.
+# fx-ok01.wav in ~/.config/agent-notification-sound/sounds/ or ~/.factory/sounds/
+# (a fresh machine, CI) "done" plays Glass.
 snd() { local s=$1
-  [ -f "$HOME/.factory/sounds/fx-ok01.wav" ] || s=$(printf '%s' "$s" | sed 's/fx-ok01\.wav/Glass.aiff/g')
+  [ -f "$HOME/.config/agent-notification-sound/sounds/fx-ok01.wav" ] || [ -f "$HOME/.factory/sounds/fx-ok01.wav" ] || s=$(printf '%s' "$s" | sed 's/fx-ok01\.wav/Glass.aiff/g')
   case "$(uname -s)" in
     Linux) printf '%s' "$s" | sed -e 's/Basso\.aiff/dialog-error.oga/' \
       -e 's/Submarine\.aiff/message-new-instant.oga/' -e 's/Tink\.aiff/message.oga/' -e 's/Glass\.aiff/complete.oga/' ;;
@@ -46,6 +47,8 @@ CLAUDE_PROJECT_DIR=/x/edw t "project, not cwd" claude '{"hook_event_name":"Stop"
 t "cwd without project"   claude '{"hook_event_name":"Stop","cwd":"/x/edw/methods"}' "done|Claude [methods]|Claude task completed|fx-ok01.wav"
 FACTORY_PROJECT_DIR=/x/edw t "droid project"   droid '{"hook_event_name":"Stop","cwd":"/x/edw/methods"}' "done|Droid [edw]|Droid task completed|fx-ok01.wav"
 t "other tool silent"     claude '{"hook_event_name":"PreToolUse","tool_name":"Bash","cwd":"/x/proj"}' ""
+t "permission prompt"     claude '{"hook_event_name":"Notification","notification_type":"permission_prompt","cwd":"/x/proj"}' "question|Claude [proj]|Claude needs permission|Submarine.aiff"
+t "idle prompt silent"    claude '{"hook_event_name":"Notification","notification_type":"idle_prompt","cwd":"/x/proj"}' ""
 # Windows agents send C:\... paths for cwd and the transcript.
 case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*)
   WS() { printf '{"hook_event_name":"Stop","cwd":"C:\\\\Users\\\\me\\\\proj","transcript_path":"%s","background_tasks":%s}' "$(cygpath -w "$d/$1.jsonl" | sed 's/\\/\\\\/g')" "${2:-[]}"; }

@@ -79,8 +79,12 @@ if [ "$tool" = codex ]; then
   esac
 fi
 
-done_sound="$HOME/.factory/sounds/fx-ok01.wav"
-[ -f "$done_sound" ] || done_sound=/System/Library/Sounds/Glass.aiff
+# fx-ok01.wav is Factory Droid's sound: a copy in our config dir survives
+# uninstalling Droid; otherwise Droid's own copy; otherwise the OS sound.
+done_sound=/System/Library/Sounds/Glass.aiff
+for f in "$HOME/.config/agent-notification-sound/sounds/fx-ok01.wav" "$HOME/.factory/sounds/fx-ok01.wav"; do
+  [ -f "$f" ] && { done_sound=$f; break; }
+done
 class=done sound=$done_sound
 
 # What started this turn and which background work is still running. Each
@@ -241,6 +245,10 @@ case "$(field .hook_event_name)" in
     # Only the tool that asks you a question; permission and idle prompts stay quiet.
     [ "$(field '.tool_name // .toolName')" = "$ask" ] || exit 0
     class=question sound=/System/Library/Sounds/Submarine.aiff message="$name asks a question" ;;
+  Notification)
+    # Claude Code: a tool waits for your approval (e.g. an `ask` rule on rm). Idle and other reminders stay quiet.
+    [ "$(field .notification_type)" = permission_prompt ] || exit 0
+    class=question sound=/System/Library/Sounds/Submarine.aiff message="$name needs permission" ;;
   *) exit 0 ;;
 esac
 case "$class" in
